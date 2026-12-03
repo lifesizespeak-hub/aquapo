@@ -6,7 +6,7 @@ import DateSelect from "@/components/DateSelect";
 import EcTdsNotice from "@/components/EcTdsNotice";
 import ToneHint from "@/components/ToneHint";
 import { toneFor, type Tone } from "@/lib/waterQuality";
-import { ecToTds, judgeEc, tdsToEc, toMicro, toMilli } from "@/lib/ecTds";
+import { ecToTds, judgeEc, tdsToEc } from "@/lib/ecTds";
 import type { WaterRecord } from "@/lib/types";
 
 type Props = {
@@ -24,7 +24,7 @@ function QualityHint({ label, value }: { label: string; value: string }) {
   return <ToneHint tone={tone} label={TONE_LABEL[tone] ?? ""} />;
 }
 
-// EC(mS/cm)の値を判定する
+// EC(µS/cm)の値を判定する
 function EcHint({ ec }: { ec: number }) {
   const { tone, label } = judgeEc(ec);
   return <ToneHint tone={tone} label={label} />;
@@ -41,7 +41,7 @@ export default function RecordForm({ tankId, date, existing }: Props) {
   const [no2, setNo2] = useState(existing?.no2?.toString() ?? "");
   const [no3, setNo3] = useState(existing?.no3?.toString() ?? "");
   const [waterTemp, setWaterTemp] = useState(existing?.water_temp?.toString() ?? "");
-  const [ec, setEc] = useState(existing?.ec != null ? toMilli(existing.ec).toString() : ""); // 入力はmS/cm
+  const [ec, setEc] = useState(existing?.ec?.toString() ?? "");
   const [tds, setTds] = useState(existing?.tds?.toString() ?? "");
   const [waterAdded, setWaterAdded] = useState(existing?.water_added ?? false);
   const [workNote, setWorkNote] = useState(existing?.work_note ?? "");
@@ -49,8 +49,6 @@ export default function RecordForm({ tankId, date, existing }: Props) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const toNumberOrNull = (value: string) => (value === "" ? null : Number(value));
-
-  const ecMicro = ec === "" ? null : toMicro(Number(ec)); // 保存はµS/cm
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -65,7 +63,7 @@ export default function RecordForm({ tankId, date, existing }: Props) {
         no2: toNumberOrNull(no2),
         no3: toNumberOrNull(no3),
         water_temp: toNumberOrNull(waterTemp),
-        ec: ecMicro,
+        ec: toNumberOrNull(ec),
         tds: toNumberOrNull(tds),
         water_added: waterAdded,
         work_note: workNote || null,
@@ -168,21 +166,23 @@ export default function RecordForm({ tankId, date, existing }: Props) {
           />
         </label>
         <label className="space-y-1">
-          <span className="text-sm text-water-600">EC（mS/cm）</span>
+          <span className="text-sm text-water-600">EC（µS/cm）</span>
           <input
             type="number"
             inputMode="decimal"
             step="any"
             min="0"
-            max="20"
+            max="100000"
             value={ec}
             onChange={(e) => setEc(e.target.value)}
             className="input-field"
           />
-          {ec !== "" && Number(ec) <= 20 && <EcHint ec={Number(ec)} />}
+          {ec !== "" && <EcHint ec={Number(ec)} />}
           {ec !== "" && (
             <span className="block text-xs text-water-500">
-              {Number(ec) > 20 ? "単位はmS/cmです（750µS/cm → 0.75）" : `TDS換算：${ecToTds(Number(ec))} ppm`}
+              {Number(ec) > 0 && Number(ec) < 20
+                ? "単位はµS/cmです（0.75mS/cm → 750）"
+                : `TDS換算：${ecToTds(Number(ec))} ppm`}
             </span>
           )}
         </label>
@@ -199,7 +199,7 @@ export default function RecordForm({ tankId, date, existing }: Props) {
           />
           {tds !== "" && ec === "" && <EcHint ec={tdsToEc(Number(tds))} />}
           {tds !== "" && (
-            <span className="block text-xs text-water-500">EC換算：{Number(tdsToEc(Number(tds)).toFixed(3))} mS/cm</span>
+            <span className="block text-xs text-water-500">EC換算：{tdsToEc(Number(tds))} µS/cm</span>
           )}
         </label>
       </div>
@@ -207,7 +207,7 @@ export default function RecordForm({ tankId, date, existing }: Props) {
       <EcTdsNotice
         tankId={tankId}
         date={toDateKey(year, month, day)}
-        ec={ecMicro}
+        ec={toNumberOrNull(ec)}
         tds={toNumberOrNull(tds)}
       />
 

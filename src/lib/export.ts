@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import type { Tank, WaterRecord } from "@/lib/types";
 import { toneFor, type Tone } from "@/lib/waterQuality";
-import { effectiveEc, judgeEc, toMilli } from "@/lib/ecTds";
+import { effectiveEc, judgeEc } from "@/lib/ecTds";
 
 export type ExportTankData = {
   tank: Tank;
@@ -96,7 +96,7 @@ export async function exportToExcel(tanksData: ExportTankData[], periodLabel: st
     row++;
 
     // 最新の水質状況（ヘッダー行）
-    ["最新の水質状況", "PH", "NH3(ppm)", "NO2-(ppm)", "NO3-(ppm)", "水温(℃)", "EC(mS/cm)", "TDS(ppm)"].forEach((text, i) => {
+    ["最新の水質状況", "PH", "NH3(ppm)", "NO2-(ppm)", "NO3-(ppm)", "水温(℃)", "EC(µS/cm)", "TDS(ppm)"].forEach((text, i) => {
       const cell = sheet.getCell(row, i + 1);
       cell.value = text;
       styleHeaderCell(cell);
@@ -132,7 +132,7 @@ export async function exportToExcel(tanksData: ExportTankData[], periodLabel: st
     const judged = latestRecord ? effectiveEc(latestRecord) : null;
     const tone = judged === null ? null : judgeEc(judged).tone;
     const ecTdsValues: [number, number | null, boolean][] = [
-      [7, ec === null ? null : toMilli(ec), ec !== null],
+      [7, ec, ec !== null],
       [8, latestRecord?.tds ?? null, ec === null],
     ];
     for (const [col, value, colored] of ecTdsValues) {

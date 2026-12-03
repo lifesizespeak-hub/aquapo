@@ -1,5 +1,5 @@
 import WaterQualityBadge from "@/components/WaterQualityBadge";
-import { effectiveEc, judgeEc, toMilli } from "@/lib/ecTds";
+import { effectiveEc, judgeEc } from "@/lib/ecTds";
 import type { WaterRecord } from "@/lib/types";
 
 // ECとTDSは重複して判定しないため、色分けするのは片方だけ（ECを優先）
@@ -11,8 +11,8 @@ export default function EcTdsBadges({ record, small }: { record: WaterRecord; sm
     <>
       <WaterQualityBadge
         label="EC"
-        value={record.ec === null ? null : toMilli(record.ec)}
-        unit=" mS/cm"
+        value={record.ec}
+        unit=" µS/cm"
         plain
         tone={record.ec !== null ? tone : undefined}
         small={small}
