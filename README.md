@@ -10,6 +10,8 @@
 
 ## 画面構成
 
+ログインしていない場合は、どのURLでもログイン画面を表示します。
+
 1. 水槽一覧（`/`）— 水槽の追加・選択
 2. 水槽の管理画面（`/tanks/:tankId`）— カレンダーと記録一覧（新しい順）
 3. 日別の入力画面（`/tanks/:tankId/records/:date`）— PH・NH3・NO2-・NO3-・水温・EC・TDS・水足しの有無・作業内容を入力
@@ -17,7 +19,7 @@
 
 ## セットアップ
 
-1. Supabaseプロジェクトを作成し、SQL Editorで `supabase/migrations/` 内のSQLを番号順に実行する。
+1. Supabaseプロジェクトを作成し、SQL Editorで `supabase/migrations/` 内のSQLを番号順に実行する。`0003_require_login.sql` の実行前に、Authentication > Users で自分のユーザーを作成し、新規ユーザー登録（Allow new users to sign up）を無効にする。
 2. `.env.example` を `.env` にコピーし、SupabaseのProject URLとPublishable keyを設定する（`.env` は `.gitignore` 対象）。
 3. 依存関係をインストールして起動する。
 

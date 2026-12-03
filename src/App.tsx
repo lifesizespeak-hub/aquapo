@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 import { Routes, Route, Link } from "react-router-dom";
+import { supabase } from "@/lib/supabaseClient";
 import TankListPage from "@/pages/TankListPage";
 import TankDetailPage from "@/pages/TankDetailPage";
 import RecordInputPage from "@/pages/RecordInputPage";
@@ -15,9 +16,18 @@ export default function App() {
           <Link to="/" className="text-lg font-semibold text-leaf-700">
             🐠 アクアポニックス管理
           </Link>
-          <Link to="/export" className="text-sm text-water-600 hover:underline">
-            Excel出力
-          </Link>
+          <div className="flex shrink-0 items-center gap-3">
+            <Link to="/export" className="text-sm text-water-600 hover:underline">
+              Excel出力
+            </Link>
+            <button
+              type="button"
+              onClick={() => supabase.auth.signOut()}
+              className="text-xs text-water-400 hover:underline"
+            >
+              ログアウト
+            </button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
