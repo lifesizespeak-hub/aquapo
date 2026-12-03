@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import type { Tank, WaterRecord } from "@/lib/types";
 import { toneFor, type Tone } from "@/lib/waterQuality";
+import { effectiveEc, judgeEc, toMilli } from "@/lib/ecTds";
 
 export type ExportTankData = {
   tank: Tank;
@@ -11,7 +12,7 @@ export type ExportTankData = {
 const REPORT_TITLE = "アクアポニックスPJ";
 const SHEET_NAME = "アクポニ管理";
 const FILE_NAME = "アクポニ管理.xlsx";
-const COLUMN_COUNT = 6;
+const COLUMN_COUNT = 8;
 
 // アプリの水・緑のトーンに合わせた配色
 const COLOR = {
@@ -27,11 +28,17 @@ const COLOR = {
 const TONE_FILL: Record<Tone, string> = {
   ideal: "FF264858", // water-800（濃い青）
   safe: "FFE2F2D6", // leaf-100（緑）
+  caution: "FFFEF3C7", // amber-100（黄）
+  warning: "FFFED7AA", // orange-200（橙）
+  severe: "FFDC2626", // red-600（濃い赤）
   danger: "FFFEE2E2", // red-100（赤）
 };
 const TONE_FONT: Record<Tone, string> = {
   ideal: COLOR.white,
   safe: "FF334E23", // leaf-800
+  caution: "FF92400E", // amber-800
+  warning: "FF7C2D12", // orange-900
+  severe: COLOR.white,
   danger: "FF991B1B", // red-800
 };
 
@@ -64,7 +71,7 @@ export async function exportToExcel(tanksData: ExportTankData[], periodLabel: st
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet(SHEET_NAME, { views: [{ showGridLines: false }] });
 
-  sheet.columns = [{ width: 20 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 30 }];
+  sheet.columns = [{ width: 20 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }];
 
   // タイトル
   sheet.mergeCells(1, 1, 1, COLUMN_COUNT);
@@ -89,7 +96,7 @@ export async function exportToExcel(tanksData: ExportTankData[], periodLabel: st
     row++;
 
     // 最新の水質状況（ヘッダー行）
-    ["最新の水質状況", "PH", "NH3(ppm)", "NO2-(ppm)", "NO3-(ppm)", "水温(℃)"].forEach((text, i) => {
+    ["最新の水質状況", "PH", "NH3(ppm)", "NO2-(ppm)", "NO3-(ppm)", "水温(℃)", "EC(mS/cm)", "TDS(ppm)"].forEach((text, i) => {
       const cell = sheet.getCell(row, i + 1);
       cell.value = text;
       styleHeaderCell(cell);
@@ -120,6 +127,23 @@ export async function exportToExcel(tanksData: ExportTankData[], periodLabel: st
     const tempCell = sheet.getCell(row, 6);
     tempCell.value = latestRecord?.water_temp ?? "";
     styleValueCell(tempCell);
+    // EC・TDSは重複して判定しないため、色分けするのは片方だけ（ECを優先）
+    const ec = latestRecord?.ec ?? null;
+    const judged = latestRecord ? effectiveEc(latestRecord) : null;
+    const tone = judged === null ? null : judgeEc(judged).tone;
+    const ecTdsValues: [number, number | null, boolean][] = [
+      [7, ec === null ? null : toMilli(ec), ec !== null],
+      [8, latestRecord?.tds ?? null, ec === null],
+    ];
+    for (const [col, value, colored] of ecTdsValues) {
+      const cell = sheet.getCell(row, col);
+      cell.value = value ?? "";
+      if (value !== null && colored && tone) {
+        styleValueCell(cell, { fillArgb: TONE_FILL[tone], fontArgb: TONE_FONT[tone] });
+      } else {
+        styleValueCell(cell);
+      }
+    }
     row += 2;
 
     // 期間中に行った日付と作業内容

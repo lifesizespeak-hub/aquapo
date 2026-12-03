@@ -102,7 +102,7 @@ export default function ExportPage() {
       {loading && <p className="text-water-400">読み込み中...</p>}
 
       {!loading && (
-        <div className="card space-y-6 p-6">
+        <div className="card space-y-6 p-4 sm:p-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-sm text-water-600">出力する水槽</span>

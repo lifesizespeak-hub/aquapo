@@ -30,7 +30,7 @@ export default function RecordCalendar({ tankId, year, month, records, onChangeM
       <div className="mb-2 flex items-center justify-between">
         <button
           onClick={() => onChangeMonth(prevMonth.year, prevMonth.month)}
-          className="btn-secondary px-2 py-0.5 text-xs"
+          className="btn-secondary px-4 py-1.5 text-sm sm:px-2 sm:py-0.5 sm:text-xs"
         >
           ←
         </button>
@@ -39,7 +39,7 @@ export default function RecordCalendar({ tankId, year, month, records, onChangeM
         </span>
         <button
           onClick={() => onChangeMonth(nextMonth.year, nextMonth.month)}
-          className="btn-secondary px-2 py-0.5 text-xs"
+          className="btn-secondary px-4 py-1.5 text-sm sm:px-2 sm:py-0.5 sm:text-xs"
         >
           →
         </button>
@@ -65,7 +65,7 @@ export default function RecordCalendar({ tankId, year, month, records, onChangeM
             <Link
               key={dateKey}
               to={`/tanks/${tankId}/records/${dateKey}`}
-              className={`flex aspect-square items-center justify-center rounded text-[11px] transition ${
+              className={`flex aspect-square items-center justify-center rounded text-sm transition sm:text-[11px] ${
                 hasRecord
                   ? "bg-water-500 text-white hover:bg-water-600"
                   : "text-water-800 hover:bg-leaf-50"

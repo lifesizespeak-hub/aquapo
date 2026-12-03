@@ -11,7 +11,7 @@ export default function App() {
   return (
     <div className="min-h-screen font-sans text-water-900">
       <header className="border-b border-water-100 bg-white/60 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link to="/" className="text-lg font-semibold text-leaf-700">
             🐠 アクアポニックス管理
           </Link>
@@ -20,7 +20,7 @@ export default function App() {
           </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-6 py-8">
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         <Suspense fallback={<p className="text-water-400">読み込み中...</p>}>
           <Routes>
             <Route path="/" element={<TankListPage />} />

@@ -15,6 +15,8 @@ export type WaterRecord = {
   no2: number | null;
   no3: number | null;
   water_temp: number | null;
+  ec: number | null;
+  tds: number | null;
   water_added: boolean;
   work_note: string | null;
   created_at: string;
@@ -34,6 +36,8 @@ export type WaterRecordInput = {
   no2: number | null;
   no3: number | null;
   water_temp: number | null;
+  ec: number | null;
+  tds: number | null;
   water_added: boolean;
   work_note: string | null;
 };

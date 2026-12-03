@@ -94,7 +94,7 @@ export default function TankDetailPage() {
 
             {isEditingName ? (
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     value={editedName}
                     onChange={(e) => setEditedName(e.target.value)}
@@ -118,7 +118,7 @@ export default function TankDetailPage() {
                 {nameError && <p className="text-sm text-red-500">{nameError}</p>}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold text-water-800">{tank.name}</h1>
                 <button
                   onClick={startEditingName}
@@ -139,7 +139,7 @@ export default function TankDetailPage() {
           </div>
         </div>
 
-        <div className="w-56 shrink-0">
+        <div className="w-full shrink-0 sm:w-56">
           <RecordCalendar
             tankId={tankId}
             year={year}

@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { upsertWaterRecord, deleteWaterRecord } from "@/lib/api";
 import { parseDateKey, toDateKey } from "@/lib/date";
 import DateSelect from "@/components/DateSelect";
+import EcTdsNotice from "@/components/EcTdsNotice";
+import ToneHint from "@/components/ToneHint";
+import { toneFor, type Tone } from "@/lib/waterQuality";
+import { ecToTds, judgeEc, tdsToEc, toMicro, toMilli } from "@/lib/ecTds";
 import type { WaterRecord } from "@/lib/types";
 
 type Props = {
@@ -10,6 +14,21 @@ type Props = {
   date: string; // YYYY-MM-DD
   existing: WaterRecord | null;
 };
+
+const TONE_LABEL: Partial<Record<Tone, string>> = { ideal: "理想", safe: "安全", danger: "危険" };
+
+// PH・NH3・NO2-・NO3-の入力中の値を判定する
+function QualityHint({ label, value }: { label: string; value: string }) {
+  if (value === "") return null;
+  const tone = toneFor(label, Number(value));
+  return <ToneHint tone={tone} label={TONE_LABEL[tone] ?? ""} />;
+}
+
+// EC(mS/cm)の値を判定する
+function EcHint({ ec }: { ec: number }) {
+  const { tone, label } = judgeEc(ec);
+  return <ToneHint tone={tone} label={label} />;
+}
 
 export default function RecordForm({ tankId, date, existing }: Props) {
   const navigate = useNavigate();
@@ -22,12 +41,16 @@ export default function RecordForm({ tankId, date, existing }: Props) {
   const [no2, setNo2] = useState(existing?.no2?.toString() ?? "");
   const [no3, setNo3] = useState(existing?.no3?.toString() ?? "");
   const [waterTemp, setWaterTemp] = useState(existing?.water_temp?.toString() ?? "");
+  const [ec, setEc] = useState(existing?.ec != null ? toMilli(existing.ec).toString() : ""); // 入力はmS/cm
+  const [tds, setTds] = useState(existing?.tds?.toString() ?? "");
   const [waterAdded, setWaterAdded] = useState(existing?.water_added ?? false);
   const [workNote, setWorkNote] = useState(existing?.work_note ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const toNumberOrNull = (value: string) => (value === "" ? null : Number(value));
+
+  const ecMicro = ec === "" ? null : toMicro(Number(ec)); // 保存はµS/cm
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -42,6 +65,8 @@ export default function RecordForm({ tankId, date, existing }: Props) {
         no2: toNumberOrNull(no2),
         no3: toNumberOrNull(no3),
         water_temp: toNumberOrNull(waterTemp),
+        ec: ecMicro,
+        tds: toNumberOrNull(tds),
         water_added: waterAdded,
         work_note: workNote || null,
       });
@@ -67,7 +92,7 @@ export default function RecordForm({ tankId, date, existing }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card space-y-4 p-6">
+    <form onSubmit={handleSubmit} className="card space-y-4 p-4 sm:p-6">
       <div className="space-y-1">
         <span className="text-sm text-water-600">記録日</span>
         <DateSelect
@@ -87,53 +112,104 @@ export default function RecordForm({ tankId, date, existing }: Props) {
           <span className="text-sm text-water-600">PH</span>
           <input
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={ph}
             onChange={(e) => setPh(e.target.value)}
             className="input-field"
           />
+          <QualityHint label="PH" value={ph} />
         </label>
         <label className="space-y-1">
           <span className="text-sm text-water-600">NH3</span>
           <input
             type="number"
+            inputMode="decimal"
             step="0.01"
             value={nh3}
             onChange={(e) => setNh3(e.target.value)}
             className="input-field"
           />
+          <QualityHint label="NH3" value={nh3} />
         </label>
         <label className="space-y-1">
           <span className="text-sm text-water-600">NO2-</span>
           <input
             type="number"
+            inputMode="decimal"
             step="0.01"
             value={no2}
             onChange={(e) => setNo2(e.target.value)}
             className="input-field"
           />
+          <QualityHint label="NO2-" value={no2} />
         </label>
         <label className="space-y-1">
           <span className="text-sm text-water-600">NO3-</span>
           <input
             type="number"
+            inputMode="decimal"
             step="0.01"
             value={no3}
             onChange={(e) => setNo3(e.target.value)}
             className="input-field"
           />
+          <QualityHint label="NO3-" value={no3} />
         </label>
         <label className="space-y-1">
           <span className="text-sm text-water-600">水温（℃）</span>
           <input
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={waterTemp}
             onChange={(e) => setWaterTemp(e.target.value)}
             className="input-field"
           />
         </label>
+        <label className="space-y-1">
+          <span className="text-sm text-water-600">EC（mS/cm）</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            step="any"
+            min="0"
+            max="20"
+            value={ec}
+            onChange={(e) => setEc(e.target.value)}
+            className="input-field"
+          />
+          {ec !== "" && Number(ec) <= 20 && <EcHint ec={Number(ec)} />}
+          {ec !== "" && (
+            <span className="block text-xs text-water-500">
+              {Number(ec) > 20 ? "単位はmS/cmです（750µS/cm → 0.75）" : `TDS換算：${ecToTds(Number(ec))} ppm`}
+            </span>
+          )}
+        </label>
+        <label className="space-y-1">
+          <span className="text-sm text-water-600">TDS（ppm）</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            min="0"
+            value={tds}
+            onChange={(e) => setTds(e.target.value)}
+            className="input-field"
+          />
+          {tds !== "" && ec === "" && <EcHint ec={tdsToEc(Number(tds))} />}
+          {tds !== "" && (
+            <span className="block text-xs text-water-500">EC換算：{Number(tdsToEc(Number(tds)).toFixed(3))} mS/cm</span>
+          )}
+        </label>
       </div>
+
+      <EcTdsNotice
+        tankId={tankId}
+        date={toDateKey(year, month, day)}
+        ec={ecMicro}
+        tds={toNumberOrNull(tds)}
+      />
 
       <label className="flex items-center gap-2">
         <input

@@ -32,7 +32,7 @@ export default function TankListPage() {
       {errorMessage && <p className="text-sm text-red-500">{errorMessage}</p>}
       {loading && <p className="text-water-400">読み込み中...</p>}
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {tanks.map((tank) => (
           <TankCard key={tank.id} tank={tank} />
         ))}

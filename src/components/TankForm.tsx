@@ -26,13 +26,13 @@ export default function TankForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card flex items-center gap-3 px-5 py-4">
+    <form onSubmit={handleSubmit} className="card flex flex-wrap items-center gap-3 p-4 sm:px-5">
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="例：水槽１台目"
         required
-        className="input-field"
+        className="input-field min-w-0 flex-1"
       />
       <button type="submit" disabled={submitting} className="btn-primary whitespace-nowrap">
         {submitting ? "追加中..." : "水槽を追加"}

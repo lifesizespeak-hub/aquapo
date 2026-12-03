@@ -1,6 +1,6 @@
-export type Tone = "ideal" | "safe" | "danger";
+export type Tone = "ideal" | "safe" | "caution" | "warning" | "danger" | "severe";
 
-// 理想値・安全値・危険値の3段階で色分けする
+// 理想値・安全値・危険値などの段階で色分けする
 export function toneFor(label: string, value: number): Tone {
   if (label === "PH") {
     if (value >= 6.8 && value <= 7.0) return "ideal";

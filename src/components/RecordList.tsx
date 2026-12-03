@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { WaterRecord } from "@/lib/types";
 import WaterQualityBadge from "@/components/WaterQualityBadge";
+import EcTdsBadges from "@/components/EcTdsBadges";
 
 export default function RecordList({
   tankId,
@@ -17,12 +18,12 @@ export default function RecordList({
   }
 
   return (
-    <div className="grid grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
       {sorted.map((r) => (
         <Link
           key={r.id}
           to={`/tanks/${tankId}/records/${r.record_date}`}
-          className="card flex aspect-square flex-col justify-between p-4 transition hover:ring-leaf-300"
+          className="card flex flex-col justify-between gap-3 p-4 sm:aspect-square transition hover:ring-leaf-300"
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -39,6 +40,7 @@ export default function RecordList({
               <WaterQualityBadge label="NO2-" value={r.no2} unit=" ppm" small />
               <WaterQualityBadge label="NO3-" value={r.no3} unit=" ppm" small />
               <WaterQualityBadge label="水温" value={r.water_temp} unit="℃" plain small />
+              <EcTdsBadges record={r} small />
             </div>
           </div>
 

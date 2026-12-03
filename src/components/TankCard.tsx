@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { TankOverview } from "@/lib/types";
 import WaterQualityBadge from "@/components/WaterQualityBadge";
+import EcTdsBadges from "@/components/EcTdsBadges";
 
 export default function TankCard({ tank }: { tank: TankOverview }) {
   const record = tank.latestRecord;
@@ -23,6 +24,7 @@ export default function TankCard({ tank }: { tank: TankOverview }) {
             <WaterQualityBadge label="NO2-" value={record.no2} unit=" ppm" />
             <WaterQualityBadge label="NO3-" value={record.no3} unit=" ppm" />
             <WaterQualityBadge label="水温" value={record.water_temp} unit="℃" plain />
+            <EcTdsBadges record={record} />
           </div>
           {record.work_note && (
             <p className="line-clamp-2 text-xs text-water-600">{record.work_note}</p>

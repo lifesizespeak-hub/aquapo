@@ -1,6 +1,6 @@
 # アクアポニックス管理
 
-複数の水槽の水質（PH / NH3 / NO2- / NO3- / 水温）と作業記録をカレンダー形式で一括管理する個人用アプリです。
+複数の水槽の水質（PH / NH3 / NO2- / NO3- / 水温 / EC / TDS）と作業記録をカレンダー形式で一括管理する個人用アプリです。
 
 ## 技術構成
 
@@ -12,12 +12,12 @@
 
 1. 水槽一覧（`/`）— 水槽の追加・選択
 2. 水槽の管理画面（`/tanks/:tankId`）— カレンダーと記録一覧（新しい順）
-3. 日別の入力画面（`/tanks/:tankId/records/:date`）— PH・NH3・NO2-・NO3-・水温・水足しの有無・作業内容を入力
+3. 日別の入力画面（`/tanks/:tankId/records/:date`）— PH・NH3・NO2-・NO3-・水温・EC・TDS・水足しの有無・作業内容を入力
 4. Excel出力画面（`/export`）— 水槽・期間を選択し、罫線と色分け付きの.xlsxレポートをダウンロード
 
 ## セットアップ
 
-1. Supabaseプロジェクトを作成し、SQL Editorで `supabase/migrations/0001_init.sql` を実行する。
+1. Supabaseプロジェクトを作成し、SQL Editorで `supabase/migrations/` 内のSQLを番号順に実行する。
 2. `.env.example` を `.env` にコピーし、SupabaseのProject URLとPublishable keyを設定する（`.env` は `.gitignore` 対象）。
 3. 依存関係をインストールして起動する。
 

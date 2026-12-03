@@ -102,6 +102,25 @@ export async function fetchWaterRecord(
   return data;
 }
 
+// 指定日より前で、ECまたはTDSがある直近の記録を取得する（急変の確認用）
+export async function fetchPreviousEcTdsRecord(
+  tankId: string,
+  date: string
+): Promise<WaterRecord | null> {
+  const { data, error } = await supabase
+    .from("water_records")
+    .select("*")
+    .eq("tank_id", tankId)
+    .lt("record_date", date)
+    .or("ec.not.is.null,tds.not.is.null")
+    .order("record_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
 // 同じ水槽・同じ日付の記録があれば上書きする（カレンダー式：1日1件）
 export async function upsertWaterRecord(input: WaterRecordInput): Promise<void> {
   const { error } = await supabase
