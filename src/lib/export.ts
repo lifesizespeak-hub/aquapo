@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import type { Tank, WaterRecord } from "@/lib/types";
 import { toneFor, type Tone } from "@/lib/waterQuality";
+import { additionsOf } from "@/lib/additions";
 import { effectiveEc, judgeEc } from "@/lib/ecTds";
 
 export type ExportTankData = {
@@ -155,8 +156,12 @@ export async function exportToExcel(tanksData: ExportTankData[], periodLabel: st
     const dateHeaderCell = sheet.getCell(row, 1);
     dateHeaderCell.value = "日付";
     styleHeaderCell(dateHeaderCell);
-    sheet.mergeCells(row, 2, row, COLUMN_COUNT);
-    const noteHeaderCell = sheet.getCell(row, 2);
+    sheet.mergeCells(row, 2, row, 3);
+    const additionHeaderCell = sheet.getCell(row, 2);
+    additionHeaderCell.value = "水足し・添加";
+    styleHeaderCell(additionHeaderCell);
+    sheet.mergeCells(row, 4, row, COLUMN_COUNT);
+    const noteHeaderCell = sheet.getCell(row, 4);
     noteHeaderCell.value = "作業内容";
     styleHeaderCell(noteHeaderCell);
     row++;
@@ -176,8 +181,13 @@ export async function exportToExcel(tanksData: ExportTankData[], periodLabel: st
         dateCell.value = record.record_date;
         styleValueCell(dateCell, { fillArgb: zebraArgb });
 
-        sheet.mergeCells(row, 2, row, COLUMN_COUNT);
-        const noteCell = sheet.getCell(row, 2);
+        sheet.mergeCells(row, 2, row, 3);
+        const additionCell = sheet.getCell(row, 2);
+        additionCell.value = additionsOf(record).map((a) => a.label).join("、");
+        styleValueCell(additionCell, { fillArgb: zebraArgb, align: "left" });
+
+        sheet.mergeCells(row, 4, row, COLUMN_COUNT);
+        const noteCell = sheet.getCell(row, 4);
         noteCell.value = record.work_note ?? "";
         styleValueCell(noteCell, { fillArgb: zebraArgb, align: "left" });
 

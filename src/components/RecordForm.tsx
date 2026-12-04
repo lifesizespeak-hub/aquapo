@@ -4,6 +4,7 @@ import { upsertWaterRecord, deleteWaterRecord } from "@/lib/api";
 import { parseDateKey, toDateKey } from "@/lib/date";
 import DateSelect from "@/components/DateSelect";
 import EcTdsNotice from "@/components/EcTdsNotice";
+import { ADDITIONS, type AdditionFlags } from "@/lib/additions";
 import ToneHint from "@/components/ToneHint";
 import { toneFor, type Tone } from "@/lib/waterQuality";
 import { ecToTds, judgeEc, tdsToEc } from "@/lib/ecTds";
@@ -43,7 +44,12 @@ export default function RecordForm({ tankId, date, existing }: Props) {
   const [waterTemp, setWaterTemp] = useState(existing?.water_temp?.toString() ?? "");
   const [ec, setEc] = useState(existing?.ec?.toString() ?? "");
   const [tds, setTds] = useState(existing?.tds?.toString() ?? "");
-  const [waterAdded, setWaterAdded] = useState(existing?.water_added ?? false);
+  const [flags, setFlags] = useState<AdditionFlags>({
+    water_added: existing?.water_added ?? false,
+    trace_added: existing?.trace_added ?? false,
+    potassium_added: existing?.potassium_added ?? false,
+    calcium_added: existing?.calcium_added ?? false,
+  });
   const [workNote, setWorkNote] = useState(existing?.work_note ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -65,7 +71,7 @@ export default function RecordForm({ tankId, date, existing }: Props) {
         water_temp: toNumberOrNull(waterTemp),
         ec: toNumberOrNull(ec),
         tds: toNumberOrNull(tds),
-        water_added: waterAdded,
+        ...flags,
         work_note: workNote || null,
       });
       navigate(`/tanks/${tankId}`);
@@ -211,15 +217,22 @@ export default function RecordForm({ tankId, date, existing }: Props) {
         tds={toNumberOrNull(tds)}
       />
 
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={waterAdded}
-          onChange={(e) => setWaterAdded(e.target.checked)}
-          className="h-4 w-4 rounded border-water-300 text-leaf-600 focus:ring-leaf-500"
-        />
-        <span className="text-sm text-water-600">水足しを行った</span>
-      </label>
+      <fieldset className="space-y-2">
+        <legend className="mb-2 text-sm text-water-600">行った水足し・栄養素の添加</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {ADDITIONS.map((a) => (
+            <label key={a.key} className="flex items-center gap-2 rounded-lg bg-water-50 px-3 py-2">
+              <input
+                type="checkbox"
+                checked={flags[a.key]}
+                onChange={(e) => setFlags((prev) => ({ ...prev, [a.key]: e.target.checked }))}
+                className="h-4 w-4 rounded border-water-300 text-leaf-600 focus:ring-leaf-500"
+              />
+              <span className="text-sm text-water-800">{a.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <label className="block space-y-1">
         <span className="text-sm text-water-600">作業内容</span>

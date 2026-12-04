@@ -85,7 +85,7 @@ export default function TankDetailPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-6">
+      <div className="space-y-4">
         <div className="space-y-3">
           <div className="space-y-1">
             <Link to="/" className="text-sm text-water-500 hover:underline">
@@ -139,7 +139,7 @@ export default function TankDetailPage() {
           </div>
         </div>
 
-        <div className="w-full shrink-0 sm:w-56">
+        <div>
           <RecordCalendar
             tankId={tankId}
             year={year}

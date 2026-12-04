@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { WaterRecord } from "@/lib/types";
+import { additionsOf } from "@/lib/additions";
 import WaterQualityBadge from "@/components/WaterQualityBadge";
 import EcTdsBadges from "@/components/EcTdsBadges";
 
@@ -23,17 +24,19 @@ export default function RecordList({
         <Link
           key={r.id}
           to={`/tanks/${tankId}/records/${r.record_date}`}
-          className="card flex flex-col justify-between gap-3 p-4 sm:aspect-square transition hover:ring-leaf-300"
+          className="card flex flex-col justify-between gap-3 p-4 transition hover:ring-leaf-300"
         >
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-water-800">{r.record_date}</span>
-              {r.water_added && (
-                <span className="rounded-full bg-water-100 px-2 py-0.5 text-xs text-water-700">
-                  水足し
-                </span>
-              )}
-            </div>
+            <span className="block font-medium text-water-800">{r.record_date}</span>
+            {additionsOf(r).length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {additionsOf(r).map((a) => (
+                  <span key={a.key} className={`rounded-full px-2 py-0.5 text-xs ${a.color}`}>
+                    {a.label}
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="flex flex-wrap gap-1">
               <WaterQualityBadge label="PH" value={r.ph} small />
               <WaterQualityBadge label="NH3" value={r.nh3} unit=" ppm" small />

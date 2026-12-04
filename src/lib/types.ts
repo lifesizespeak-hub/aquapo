@@ -18,6 +18,9 @@ export type WaterRecord = {
   ec: number | null;
   tds: number | null;
   water_added: boolean;
+  trace_added: boolean; // 微量要素の添加
+  potassium_added: boolean; // カリウムの添加
+  calcium_added: boolean; // カルシウムの添加
   work_note: string | null;
   created_at: string;
   updated_at: string;
@@ -39,5 +42,8 @@ export type WaterRecordInput = {
   ec: number | null;
   tds: number | null;
   water_added: boolean;
+  trace_added: boolean; // 微量要素の添加
+  potassium_added: boolean; // カリウムの添加
+  calcium_added: boolean; // カルシウムの添加
   work_note: string | null;
 };
